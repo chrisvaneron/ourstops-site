@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "QQKPW9Q32E.com.chrisvaneron.ourstops"
+        ],
+        "components": [
+          { "/": "/j/*", "comment": "Universal Link invite short path" },
+          { "/": "/join/*", "comment": "Universal Link invite legacy path" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OurStops</title>
+  <meta property="og:title" content="You have a surprise journey waiting on OurStops" />
+  <meta property="og:description" content="Open your personal location-based story, clues, and keepsake in OurStops." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ourstops.app/" />
+  <style>
+    :root { --coral: #E8533A; --parchment: #FDF6EE; --ink: #1A1208; --muted: #6B5D52; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--parchment); color: var(--ink);
+    }
+    .card {
+      max-width: 420px; width: 100%; background: #fff; border-radius: 24px;
+      padding: 32px 24px; text-align: center;
+      box-shadow: 0 18px 50px rgba(26,18,8,0.10);
+    }
+    .emoji { font-size: 52px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    p { margin: 0 0 20px; color: var(--muted); line-height: 1.5; }
+    .code-box {
+      background: var(--parchment); border: 1.5px dashed rgba(232,83,58,0.4);
+      border-radius: 14px; padding: 14px; margin-bottom: 18px;
+      font-size: 24px; font-weight: 800; letter-spacing: 3px; color: var(--coral);
+    }
+    .btn {
+      display: block; width: 100%; padding: 15px 18px; border-radius: 14px;
+      text-decoration: none; font-weight: 700; font-size: 16px; border: none; cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-primary { background: var(--coral); color: #fff; }
+    .btn-outline { background: transparent; color: var(--coral); border: 1.5px solid var(--coral); }
+    .hint { font-size: 13px; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <main id="inviteCard" class="card" style="display:none;">
+    <div class="emoji">📍</div>
+    <h1>Someone Made a Surprise Trail for You</h1>
+    <p>Open OurStops to begin your location-based adventure, reveal hidden notes, and capture keepsake reactions.</p>
+    <div id="codeBox" class="code-box" style="display:none;"></div>
+    <a id="openAppBtn" class="btn btn-primary" href="ourstops://join">Open in OurStops</a>
+    <button id="copyBtn" class="btn btn-outline" type="button" style="display:none;">Copy Invite Code</button>
+    <p class="hint">Don't have OurStops yet? <a href="https://ourstops.app" style="color:var(--coral)">Get the app</a>, then paste your invite code.</p>
+  </main>
+
+  <main id="notFoundCard" class="card" style="display:none;">
+    <div class="emoji">🧭</div>
+    <h1>Page Not Found</h1>
+    <p>This stop doesn't exist on our map. Head back home to explore OurStops.</p>
+    <a class="btn btn-primary" href="https://ourstops.app">Go to OurStops</a>
+  </main>
+
+  <script>
+    (function () {
+      var parts = window.location.pathname.split('/').filter(Boolean);
+      var isInvite = parts.length >= 1 && (parts[0] === 'j' || parts[0] === 'join');
+      if (!isInvite) {
+        document.getElementById('notFoundCard').style.display = 'block';
+        return;
+      }
+
+      document.title = "You've Been Invited to an OurStops Journey";
+      document.getElementById('inviteCard').style.display = 'block';
+
+      var code = '';
+      if (parts.length >= 2) {
+        code = parts[1].replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      } else {
+        var params = new URLSearchParams(window.location.search);
+        code = (params.get('code') || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      }
+      if (code) {
+        var formatted = code.length === 8 ? code.slice(0, 4) + '-' + code.slice(4) : code;
+        var box = document.getElementById('codeBox');
+        box.textContent = formatted;
+        box.style.display = 'block';
+        document.getElementById('openAppBtn').href = 'ourstops://join/' + encodeURIComponent(code);
+        var copyBtn = document.getElementById('copyBtn');
+        copyBtn.style.display = 'block';
+        copyBtn.addEventListener('click', function () {
+          navigator.clipboard.writeText(formatted).then(function () {
+            copyBtn.textContent = 'Copied!';
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
